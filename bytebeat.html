@@ -12,14 +12,14 @@
      font-family: PT Mono, Courier, serif;
    }
 h2 {
-  font-size: 16pt;
+  font-size: 18pt;
 }
 button {
   width: 40px;
-  height: 40px;
+  height: 30px;
 }
 .err {
-  color: grey;
+  color: #f44;
 }
 body {
   margin: 4em;
@@ -52,6 +52,7 @@ Bytebeat Composer
   <span id=bits>10</span> bits
   <button onclick='bits(+1)'> + </button>
     &nbsp;    &nbsp;    &nbsp;    &nbsp;
+  <button onclick='toggleEffect()'> FX </button>
   
 <p>
 <hr>
@@ -59,6 +60,7 @@ Bytebeat Composer
 <p>
   <a href=http://canonical.org/~kragen/bytebeat/>Bytebeat</a> is
   music, or at least audio, generated using a one-liner formula.
+<p>
   Here's some points to note about this
   particular player:
 <ul>
@@ -67,17 +69,16 @@ Bytebeat Composer
   https://dvcs.w3.org/hg/audio/raw-file/tip/webaudio/specification.html>
   HTML5 Web Audio API</a>, currently supported only by Chrome.
 
-<li> The generated waveform changes live as the generating formula is
-  altered.
+<li> Editing the generating formula alters the generated waveform live.
 
 <li> The waveform is scaled from any arbitrary number of bits, rather
   than the typical eight.
 
-<li> The sample rate is fixed at 44100 Hz; compositions for 8 kHz
+<li> The sample rate is fixed at 44100 Hz; compositions for 8kHz
   audio will sound quite different here.
 
 <li> To sweeten the sound, heavy delay, stereo separation, and low
-pass filter are added.
+pass filter are (optionally) added.
 
 <li> The default composition is "Crowd" by Kragen Javier Sitaker.
 </ul>
@@ -88,7 +89,7 @@ var context = new webkitAudioContext();
 var node = context.createJavaScriptNode(4096, 0, CHANNELS);
 
 var CHANNELS = 2;
-var SEPARATION = Math.round(context.sampleRate * 0.015);
+var SEPARATION = 0;
 var BITS = 10;
 var GAIN = 0.25; // amplitude of the generated waveform
 
@@ -124,7 +125,6 @@ node.onaudioprocess = function (e) {
       right[i] = GAIN * ((mask & rightGen(t)) / div - 1); 
     ++t;
   }
-  console.log(BITS, mask, div);
 }
 
 var filter = context.createBiquadFilter();
@@ -172,6 +172,20 @@ node.togglePlay = function () {
   }
 }
 
+var effectLoop = false;
+
+function toggleEffect() {
+  effectLoop = !effectLoop;
+  if (effectLoop) {
+    wet.connect(compressor);
+    SEPARATION = Math.round(context.sampleRate * 0.015);
+  } else {
+    wet.disconnect(compressor);
+    SEPARATION = 0;
+  }
+}
+  
+
 function bits(inc) {
   BITS += inc;
   document.getElementById('bits').innerText = BITS;
@@ -179,6 +193,7 @@ function bits(inc) {
 
 bits(+0);
 reformulate(document.getElementById('formula').value);
+toggleEffect();
 node.togglePlay();
 
 </script>
