@@ -85,13 +85,13 @@ pass filter are (optionally) added.
 
 <script>
 
-var context = new webkitAudioContext();
-var node = context.createJavaScriptNode(4096, 0, CHANNELS);
-
 var CHANNELS = 2;
 var SEPARATION = 0;
 var BITS = 10;
 var GAIN = 0.25; // amplitude of the generated waveform
+
+var context = new webkitAudioContext();
+var node = context.createJavaScriptNode(4096, 0, CHANNELS);
 
 var generator = function (t) { return t; }
 
