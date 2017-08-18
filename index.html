@@ -24,9 +24,9 @@ button {
 body {
   margin: 4em;
   color: #dfd;
-  background-color: #333; 
+  background-color: #333;
 }
-  
+
 a, a:hover, a:visited {
   color: #afa;
   text-decoration: none;
@@ -41,7 +41,7 @@ Bytebeat Composer
 <h3>
   Formula
 </h3>
-  <input id=formula size=80 type=text 
+  <input id=formula size=80 type=text
    value="((t<<1)^((t<<1)+(t>>7)&t>>12))|t>>(4-(1^7&(t>>19)))|t>>7"
    onKeyUp="reformulate(this.value)">
 <br>
@@ -53,7 +53,7 @@ Bytebeat Composer
   <button onclick='bits(+1)'> + </button>
     &nbsp;    &nbsp;    &nbsp;    &nbsp;
   <button onclick='toggleEffect()'> FX </button>
-  
+
 <p>
 <hr>
 <h3>About</h3>
@@ -64,10 +64,6 @@ Bytebeat Composer
   Here's some points to note about this
   particular player:
 <ul>
-
-<li>It is implemented using the <a href=
-  https://dvcs.w3.org/hg/audio/raw-file/tip/webaudio/specification.html>
-  HTML5 Web Audio API</a>, currently supported only by Chrome.
 
 <li> Editing the generating formula alters the generated waveform live.
 
@@ -90,8 +86,8 @@ var SEPARATION = 0;
 var BITS = 10;
 var GAIN = 0.25; // amplitude of the generated waveform
 
-var context = new webkitAudioContext();
-var node = context.createJavaScriptNode(4096, 0, CHANNELS);
+var context = new AudioContext();
+var node = context.createScriptProcessor(4096, 0, CHANNELS);
 
 var generator = function (t) { return t; }
 
@@ -122,34 +118,40 @@ node.onaudioprocess = function (e) {
   for (var i = 0; i < left.length; ++i) {
     left[i] = GAIN * ((mask & generator(t)) / div - 1);
     if (CHANNELS > 1)
-      right[i] = GAIN * ((mask & rightGen(t)) / div - 1); 
+      right[i] = GAIN * ((mask & rightGen(t)) / div - 1);
     ++t;
   }
 }
 
 var filter = context.createBiquadFilter();
 if (filter) {
-  filter.type = filter.LOWPASS;
+  filter.type = "lowpass";
   filter.frequency.value = 4000;
   filter.Q.value = 0.75;
 }
 
 var compressor = context.createDynamicsCompressor();
-if (!compressor) compressor = context.createGainNode();  // shunt
+if (!compressor) compressor = context.createGain();  // shunt
 
 
-var delay = context.createDelayNode();
+var delay = context.createDelay();
 if (delay) {
   delay.delayTime.value = .4;
 }
 
 
-var wet = context.createGainNode();
+var wet = context.createGain();
 wet.gain.value = 0.6;
 
-var feedback = context.createGainNode();
+var feedback = context.createGain();
 feedback.gain.value = 0.5;
 
+
+//
+// f(t) -> filter ----------------------------> compressor --> output
+//             \--> delay ---------> wet --[FX?]--^
+//                    ^-- feedback --/
+//
 
 node.connect(filter);
 filter.connect(compressor);  // dry
@@ -184,7 +186,7 @@ function toggleEffect() {
     SEPARATION = 0;
   }
 }
-  
+
 
 function bits(inc) {
   BITS += inc;
