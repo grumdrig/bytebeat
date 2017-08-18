@@ -33,6 +33,10 @@ a, a:hover, a:visited {
   font-weight: 400;
 }
 
+.off {
+  color: grey;
+}
+
 </style>
 <h2>
 Bytebeat Composer
@@ -52,7 +56,7 @@ Bytebeat Composer
   <span id=bits>10</span> bits
   <button onclick='bits(+1)'> + </button>
     &nbsp;    &nbsp;    &nbsp;    &nbsp;
-  <button onclick='toggleEffect()'> FX </button>
+  <button id=fx onclick='toggleEffect()'> FX </button>
 
 <p>
 <hr>
@@ -180,9 +184,11 @@ function toggleEffect() {
   effectLoop = !effectLoop;
   if (effectLoop) {
     wet.connect(compressor);
+    document.querySelector('#fx').classList.remove('off');
     SEPARATION = Math.round(context.sampleRate * 0.015);
   } else {
     wet.disconnect(compressor);
+    document.querySelector('#fx').classList.add('off');
     SEPARATION = 0;
   }
 }
